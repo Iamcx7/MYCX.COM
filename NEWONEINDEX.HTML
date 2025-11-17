@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CX Photography Portfolio — Full Rebuild</title>
+  <style>
+    :root{--primary:#4da3ff;--bg:#eef6ff;--text:#062034}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+
+    header{background:linear-gradient(90deg,var(--primary),#6fc1ff);color:#fff;padding:40px 20px;text-align:center}
+    header h1{font-size:32px;margin-bottom:6px}
+
+
+
+    nav{display:flex;justify-content:center;gap:20px;background:#fff;padding:14px 0;box-shadow:0 4px 12px rgba(0,0,0,.08);position:sticky;top:0;z-index:1000}
+    nav a{text-decoration:none;color:var(--text);font-weight:600;padding:8px 14px;border-radius:8px;transition:.25s}
+    nav a:hover{background:var(--primary);color:#fff}
+
+    .wrap{max-width:1100px;margin:32px auto;padding:0 18px}
+
+    .filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
+    .filters button{background:#fff;border:0;padding:8px 16px;border-radius:999px;cursor:pointer;box-shadow:0 4px 12px rgba(20,40,60,.06);transition:.2s;font-weight:500}
+    .filters button.active{background:var(--primary);color:#fff;transform:translateY(-3px)}
+
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+    .card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(7,18,30,.06);cursor:pointer;transition:transform .35s,box-shadow .35s}
+    .card:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 18px 40px rgba(7,18,30,.12)}
+    .thumb{width:100%;height:220px;object-fit:cover}
+    .meta{padding:14px}
+    .meta h4{font-size:17px;margin-bottom:4px}
+    .meta p{font-size:13px;color:#555}
+
+    .lightbox{position:fixed;inset:0;background:rgba(2,8,20,.7);display:none;align-items:center;justify-content:center;z-index:9999}
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:95%;max-height:92%;border-radius:10px;box-shadow:0 18px 60px rgba(2,8,20,.6)}
+
+    /* About section */
+    #about{background:#fff;padding:50px 20px;margin-top:60px;border-radius:14px;box-shadow:0 10px 30px rgba(7,18,30,.06)}
+    #about h2{text-align:center;font-size:26px;margin-bottom:16px}
+    #about p{max-width:800px;margin:0 auto;text-align:center;font-size:15px}
+
+    /* Contact section */
+    #contact{background:#dcecff;padding:50px 20px;margin-top:60px;border-radius:14px;box-shadow:0 10px 30px rgba(7,18,30,.06)}
+    #contact h2{text-align:center;font-size:26px;margin-bottom:16px}
+    #contact .info{text-align:center;font-size:16px;line-height:1.8}
+
+    footer{text-align:center;padding:24px 10px;color:#444;font-size:14px;margin-top:50px}
+  </style>
+</head>
+<body>
+
+  <header>
+   <h1>CX Photography Portfolio</h1>
+    <p>SAWIRKA MANTA WAA XASUSTA BARI</p>
+  </header>
+
+  <nav>
+    <a href="#gallery-section">Gallery</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="wrap" id="gallery-section">
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-cat="all">All</button>
+      <button class="filter-btn" data-cat="weddings">Weddings</button>
+      <button class="filter-btn" data-cat="events">Events</button>
+      <button class="filter-btn" data-cat="portraits">Portraits</button>
+    </div>
+
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt=""/></div>
+
+  <div class="wrap" id="about">
+    <h2>About Me</h2>
+    <p>I am a passionate photographer specializing in weddings, portraits, and events. I love capturing real moments with a clean and natural style. This portfolio showcases my work.</p>
+  </div>
+
+  <div class="wrap" id="contact">
+    <h2>Contact</h2>
+    <div class="info">
+      Email: Abdihakiimhadiithdahir@gmail.com <br>
+      Instagram: @cxphotographerr <br>
+      Phone: +251951111258
+    </div>
+  </div>
+
+  <footer>
+    © 2025 CX Photography Portfolio — All Rights Reserved.
+  </footer>
+
+<script>
+  /* Editable photo list */
+  const images = [
+
+      {src: 'evant.jpg', title:'Event - Sample', category:'events'},
+      {src: '_MG_7529.jpg', title:'Portrait - Sample', category:'portraits'},
+      {src: '_MG_7025.jpg', title:'Portrait - Sample', category:'portraits'},
+      {src: '_MG_7029.jpg', title:'Portrait - Sample', category:'portraits'},
+      {src: '_MG_7035.jpg', title:'Portrait - Sample', category:'portraits'},
+      {src: '_MG_7284.jpg', title:'Wedding - Sample', category:'weddings'},
+      {src: '_MG_7290.jpg', title:'Wedding - Sample', category:'weddings'},
+      {src: '_MG_5983.jpg', title:'Wedding - Sample', category:'weddings'},
+      {src: '_MG_5982.jpg', title:'Wedding - Sample', category:'weddings'},
+      // your local uploaded image (exact name). Keep this entry if you put that file in /images
+      {src: '_MG_7532.jpg', title: 'Your Photo', category: 'portraits'}
+    ];
+ 
+
+  const gallery = document.getElementById('gallery');
+
+  function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+  function renderGallery(list){
+    gallery.innerHTML = '';
+    list.forEach((it, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.cat = it.category;
+
+      const img = document.createElement('img');
+      img.className = 'thumb';
+      img.loading = 'lazy';
+      img.src = it.src;
+      img.alt = it.title;
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.innerHTML = `<h4>${escapeHtml(it.title)}</h4><p>${escapeHtml(it.category)}</p>`;
+
+      card.appendChild(img);
+      card.appendChild(meta);
+      gallery.appendChild(card);
+
+      card.addEventListener('click', () => openLightbox(it.src));
+    });
+  }
+
+  renderGallery(images);
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelector('.filter-btn.active').classList.remove('active');
+      btn.classList.add('active');
+      const cat = btn.dataset.cat;
+      renderGallery(cat === 'all' ? images : images.filter(i => i.category === cat));
+    });
+  });
+
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  function openLightbox(src){ lbImg.src = src; lightbox.classList.add('open'); }
+  lightbox.addEventListener('click', () => { lightbox.classList.remove('open'); lbImg.src=''; });
+</script>
+
+</body>
+</html>
